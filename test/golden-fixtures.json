@@ -1,0 +1,613 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Shared canonical statutory Golden Fixtures for HeirRoute (50 deterministic Taiwan tax cases used by both main CLI and local verification).",
+  "fixtures": [
+    {
+      "id": "G01_gift_2026_exempt_exact",
+      "kind": "gift",
+      "input": { "taxYear": 2026, "grossGift": 2440000 },
+      "expected": { "taxableGiftNet": 0, "giftTaxPayable": 0, "giftExemption": 2440000 }
+    },
+    {
+      "id": "G02_gift_2027_exempt_exact",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 2730000 },
+      "expected": { "taxableGiftNet": 0, "giftTaxPayable": 0, "giftExemption": 2730000 }
+    },
+    {
+      "id": "G03_gift_roc115_vs_116_boundary",
+      "kind": "gift",
+      "input": { "taxYear": 115, "grossGift": 2730000 },
+      "expected": { "taxableGiftNet": 290000, "giftTaxPayable": 29000 }
+    },
+    {
+      "id": "G04_gift_2027_10pct_top",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 30840000 },
+      "expected": { "taxableGiftNet": 28110000, "giftTaxPayable": 2811000, "marginalRatePct": 10 }
+    },
+    {
+      "id": "G05_gift_2027_15pct_bracket",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 42730000 },
+      "expected": { "taxableGiftNet": 40000000, "giftTaxPayable": 4594500, "marginalRatePct": 15 }
+    },
+    {
+      "id": "G06_gift_2027_20pct_bracket",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 72730000 },
+      "expected": { "taxableGiftNet": 70000000, "giftTaxPayable": 9784000, "marginalRatePct": 20 }
+    },
+    {
+      "id": "G07_gift_marriage_2027_zero",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 3730000, "isMarriageGift": true },
+      "expected": { "exclusionsTotal": 1000000, "taxableGiftNet": 0, "giftTaxPayable": 0 }
+    },
+    {
+      "id": "G08_gift_spouse_exempt",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 30000000, "isSpouseGift": true },
+      "expected": { "giftTaxPayable": 0, "warningCode": "SPOUSE_GIFT_LOOKBACK_REMINDER" }
+    },
+    {
+      "id": "G09_gift_agri_land_exempt_5y_warning",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 15000000, "agriLandValue": 15000000 },
+      "expected": { "giftTaxPayable": 0, "warningCode": "AGRI_LAND_5Y_LOCK" }
+    },
+    {
+      "id": "G10_gift_public_facility_land_exempt",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 12000000, "publicFacilityLandValue": 12000000 },
+      "expected": { "giftTaxPayable": 0 }
+    },
+    {
+      "id": "G11_gift_enforcement_rule19_verified_funds",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 20000000, "doneePaidTransferTaxes": 2976000, "doneePaidOwnFundsVerified": true },
+      "expected": { "deductibleTransferTaxes": 2976000, "taxableGiftNet": 14294000, "giftTaxPayable": 1429400 }
+    },
+    {
+      "id": "G12_gift_enforcement_rule19_unverified_rejected",
+      "kind": "gift",
+      "input": { "taxYear": 2027, "grossGift": 20000000, "doneePaidTransferTaxes": 2976000, "doneePaidOwnFundsVerified": false },
+      "expected": { "deductibleTransferTaxes": 0, "taxableGiftNet": 17270000, "giftTaxPayable": 1727000, "warningCode": "ENFORCEMENT_RULE_19_UNVERIFIED_FUNDS" }
+    },
+    {
+      "id": "E01_estate_2026_vs_2027_exemption_shift",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2026,
+        "actualCashAndLiquid": 22950000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "exemption": 13330000, "taxableEstateNet": 1590000, "totalEstateTaxPayable": 159000 }
+    },
+    {
+      "id": "E02_estate_2027_zero_tax_threshold",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 22950000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "exemption": 14920000, "taxableEstateNet": 0, "totalEstateTaxPayable": 0 }
+    },
+    {
+      "id": "E03_estate_2027_duty_death_double_exemption",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "dutyDeath": true,
+        "actualCashAndLiquid": 31220000
+      },
+      "expected": { "exemption": 29840000, "taxableEstateNet": 0, "totalEstateTaxPayable": 0 }
+    },
+    {
+      "id": "E04_estate_minor_children_age18_civil_code12",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 30000000,
+        "minorChildrenAges": [10, 15]
+      },
+      "expected": { "linealDescendantDeduction": 7280000, "taxableEstateNet": 6420000, "totalEstateTaxPayable": 642000 }
+    },
+    {
+      "id": "E05_estate_parents_disability_dependent",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 35000000,
+        "parentsCount": 2,
+        "severeDisabilityHeirCount": 1,
+        "dependentSiblingsOrGrandparentsCount": 1
+      },
+      "expected": { "taxableEstateNet": 8450000, "totalEstateTaxPayable": 845000 }
+    },
+    {
+      "id": "E06_estate_spouse_renunciation_forfeits_553w",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 30000000,
+        "hasSpouse": true,
+        "spouseRenounced": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "spouseDeduction": 0, "taxableEstateNet": 12580000, "totalEstateTaxPayable": 1258000, "warningCode": "SPOUSE_RENUNCIATION_DEDUCTION_LOSS" }
+    },
+    {
+      "id": "E07_estate_15pct_bracket_exact",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 100000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 77050000, "marginalRatePct": 15, "totalEstateTaxPayable": 8747000 }
+    },
+    {
+      "id": "E08_estate_20pct_bracket_exact",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 160000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 137050000, "marginalRatePct": 20, "totalEstateTaxPayable": 18978500 }
+    },
+    {
+      "id": "E09_estate_wang_fair_baseline_A1_gen1",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 45000000,
+        "actualRealEstateTaxValue": 20000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2,
+        "exerciseSpousalClaim": true,
+        "spouseMaritalNetAssets": 12000000,
+        "plannedSpouseInheritance": 0
+      },
+      "expected": {
+        "spousalClaim": 26500000,
+        "taxableEstateNet": 15550000,
+        "totalEstateTaxPayable": 1555000,
+        "warningCode": "CIVIL_CODE_1223_SPOUSE_FORCED_SHARE"
+      }
+    },
+    {
+      "id": "E10_estate_wang_fair_baseline_A1_gen2",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 38500000,
+        "hasSpouse": false,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 21080000, "totalEstateTaxPayable": 2108000 }
+    },
+    {
+      "id": "E11_estate_wang_bad_gift_gen1_with_donor_gift_tax_deducted",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 45000000,
+        "donorGiftTaxAlreadyPaid": 1429400,
+        "hasSpouse": true,
+        "adultChildrenCount": 2,
+        "exerciseSpousalClaim": true,
+        "spouseMaritalNetAssets": 12000000
+      },
+      "expected": {
+        "effectiveCashAndLiquid": 43570600,
+        "spousalClaim": 15785300,
+        "taxableEstateNet": 4835300,
+        "totalEstateTaxPayable": 483530
+      }
+    },
+    {
+      "id": "E12_estate_wang_bad_gift_gen2_with_donor_gift_tax_deducted",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 27785300,
+        "hasSpouse": false,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 10365300, "totalEstateTaxPayable": 1036530 }
+    },
+    {
+      "id": "E13_estate_wang_opt_gen1",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 23160000,
+        "actualRealEstateTaxValue": 20000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2,
+        "exerciseSpousalClaim": true,
+        "spouseMaritalNetAssets": 12000000
+      },
+      "expected": { "spousalClaim": 15580000, "taxableEstateNet": 4630000, "totalEstateTaxPayable": 463000 }
+    },
+    {
+      "id": "E14_estate_wang_opt_gen2_no_wife_gift",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 27580000,
+        "hasSpouse": false,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 10160000, "totalEstateTaxPayable": 1016000 }
+    },
+    {
+      "id": "E15_estate_wang_opt_gen2_with_4y_wife_gift",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 16660000,
+        "hasSpouse": false,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 0, "totalEstateTaxPayable": 0 }
+    },
+    {
+      "id": "E16_amendment115_sec6_proportional_split",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 40000000,
+        "lookbackGiftsToSpouse": 40000000,
+        "lookbackGiftsToOtherHeirs": 20000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": {
+        "grossEstateTotal": 100000000,
+        "totalEstateTaxPayable": 8747000,
+        "spouseDoneeTaxShare": 3498800,
+        "otherDoneesTaxShare": 1749400,
+        "estateHeirsTaxShare": 3498800
+      }
+    },
+    {
+      "id": "E17_amendment115_sec17_1_anti_abuse_cap",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 10000000,
+        "lookbackGiftsToSpouse": 50000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2,
+        "exerciseSpousalClaim": true,
+        "spouseMaritalNetAssets": 0
+      },
+      "expected": {
+        "statutorySpousalClaimMax": 30000000,
+        "spousalClaim": 10000000,
+        "cappedByAntiAbuse": true,
+        "taxableEstateNet": 27050000,
+        "totalEstateTaxPayable": 2705000,
+        "warningCode": "AMENDMENT_115_17_1_FULFILLMENT_SHORTFALL"
+      }
+    },
+    {
+      "id": "E18_sec11_II_lookback_credit_capped_by_incremental",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 30000000,
+        "lookbackGiftsToOtherHeirs": 10000000,
+        "lookbackGiftTaxPaid": 1500000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": {
+        "grossEstateTaxBeforeCredit": 1705000,
+        "lookbackTaxCreditApplied": 1000000,
+        "totalEstateTaxPayable": 705000
+      }
+    },
+    {
+      "id": "E19_estate_agri_land_and_public_facility_exempt",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 25000000,
+        "agriLandValue": 30000000,
+        "publicFacilityLandValue": 20000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": {
+        "grossEstateTotal": 55000000,
+        "taxableEstateNet": 2050000,
+        "totalEstateTaxPayable": 205000,
+        "warningCode": "AGRI_LAND_5Y_LOCK"
+      }
+    },
+    {
+      "id": "E20_estate_unlisted_stock_boundary_warning",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 10000000,
+        "unlistedStockValue": 30000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "taxableEstateNet": 17050000, "totalEstateTaxPayable": 1705000, "warningCode": "UNLISTED_STOCK_BOUNDARY" }
+    },
+    {
+      "id": "E21_estate_real_estate_claim_carryover_warning",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 5000000,
+        "actualRealEstateTaxValue": 45000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2,
+        "exerciseSpousalClaim": true,
+        "spouseMaritalNetAssets": 0,
+        "fulfillSpousalClaimWithRealEstate": true
+      },
+      "expected": { "spousalClaim": 25000000, "totalEstateTaxPayable": 205000, "warningCode": "CLAIM_REAL_ESTATE_LVIT_CARRYOVER" }
+    },
+    {
+      "id": "E22_estate_liquidity_shortfall_warning",
+      "kind": "estate",
+      "input": {
+        "taxYear": 2027,
+        "actualCashAndLiquid": 1000000,
+        "actualRealEstateTaxValue": 60000000,
+        "hasSpouse": true,
+        "adultChildrenCount": 2
+      },
+      "expected": { "totalEstateTaxPayable": 3805000, "cashTaxShortfall": 2805000, "warningCode": "TAX_LIQUIDITY_SHORTFALL" }
+    },
+    {
+      "id": "R01_lvit_inheritance_exempt",
+      "kind": "lvit",
+      "input": { "transferMode": "inheritance", "currentLandAssessedValue": 18000000, "priorLandTransferValue": 5000000, "holdingYears": 17 },
+      "expected": { "lvitPayable": 0, "appliedSchedule": "exempt_inheritance" }
+    },
+    {
+      "id": "R02_lvit_spouse_gift_deferred",
+      "kind": "lvit",
+      "input": { "transferMode": "spouse_gift", "currentLandAssessedValue": 18000000, "priorLandTransferValue": 5000000, "holdingYears": 17 },
+      "expected": { "lvitPayable": 0, "appliedSchedule": "deferred_spouse", "warningCode": "SPOUSE_LVIT_CARRYOVER" }
+    },
+    {
+      "id": "R03_lvit_wang_cpi_1272_exact",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 18000000, "priorLandTransferValue": 5000000, "acquiredDateOrYear": "2009-06", "holdingYears": 17 },
+      "expected": { "cpiPerMille": 1272, "adjustedPriorValue": 6360000, "landGainTotal": 11640000, "lvitPayable": 2856000 }
+    },
+    {
+      "id": "R04_lvit_self_use_forbidden_on_gift",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 18000000, "priorLandTransferValue": 5000000, "acquiredDateOrYear": "2009-06", "holdingYears": 17, "useSelfUseRate": true },
+      "expected": { "lvitPayable": 2856000, "warningCode": "LVIT_SELF_USE_FORBIDDEN_ON_GIFT" }
+    },
+    {
+      "id": "R05_lvit_self_use_allowed_on_sale",
+      "kind": "lvit",
+      "input": { "transferMode": "sale", "currentLandAssessedValue": 18000000, "priorLandTransferValue": 5000000, "acquiredDateOrYear": "2009-06", "holdingYears": 17, "useSelfUseRate": true },
+      "expected": { "lvitPayable": 1164000, "appliedSchedule": "self_use_10pct" }
+    },
+    {
+      "id": "R06_lvit_sec33_20yr_over20_reduction",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 20000000, "priorLandTransferValue": 5000000, "cpiPerMilleOverride": 1000, "holdingYears": 25 },
+      "expected": { "landGainTotal": 15000000, "lvitPayable": 4200000, "appliedSchedule": "general_20_28_36" }
+    },
+    {
+      "id": "R07_lvit_sec33_30yr_over20_reduction",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 20000000, "priorLandTransferValue": 5000000, "cpiPerMilleOverride": 1000, "holdingYears": 35 },
+      "expected": { "landGainTotal": 15000000, "lvitPayable": 4050000, "appliedSchedule": "general_20_27_34" }
+    },
+    {
+      "id": "R08_lvit_sec33_40yr_over20_reduction",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 20000000, "priorLandTransferValue": 5000000, "cpiPerMilleOverride": 1000, "holdingYears": 42 },
+      "expected": { "landGainTotal": 15000000, "lvitPayable": 3900000, "appliedSchedule": "general_20_26_32" }
+    },
+    {
+      "id": "R09_lvit_sec33_tier1_no_reduction_under_20pct",
+      "kind": "lvit",
+      "input": { "transferMode": "gift", "currentLandAssessedValue": 9000000, "priorLandTransferValue": 5000000, "cpiPerMilleOverride": 1000, "holdingYears": 42 },
+      "expected": { "landGainTotal": 4000000, "lvitPayable": 800000 }
+    },
+    {
+      "id": "R10_property_wang_gift_full_lifecycle_11004529190",
+      "kind": "property",
+      "input": {
+        "taxYear": 2027,
+        "transferMode": "gift",
+        "currentLandAssessedValue": 18000000,
+        "buildingAssessedValue": 2000000,
+        "priorLandTransferValue": 5000000,
+        "acquiredDateOrYear": "2009-06",
+        "originalAcquiredBefore2016": true,
+        "originalHoldingYears": 17,
+        "heirHoldingYearsBeforeSale": 3,
+        "futureSalePrice": 42000000,
+        "resaleCpiPerMille": 1025,
+        "doneePaysTransferTaxes": true,
+        "doneePaidOwnFundsVerified": true
+      },
+      "expected": {
+        "lvitPayable": 2856000,
+        "deedTaxPayable": 120000,
+        "giftTaxPayable": 1429400,
+        "ruling11004529190Deduction": 2976000,
+        "resaleTaxPayable": 6378400,
+        "propertyLifecycleTaxes": 10783800,
+        "warningCode": "PRE2016_WASHED_INTO_HLT2"
+      }
+    },
+    {
+      "id": "R11_property_wang_inheritance_old_regime",
+      "kind": "property",
+      "input": {
+        "taxYear": 2027,
+        "transferMode": "inheritance",
+        "currentLandAssessedValue": 18000000,
+        "buildingAssessedValue": 2000000,
+        "priorLandTransferValue": 5000000,
+        "acquiredDateOrYear": "2009-06",
+        "originalAcquiredBefore2016": true,
+        "originalHoldingYears": 17,
+        "heirHoldingYearsBeforeSale": 3,
+        "futureSalePrice": 42000000,
+        "oldRegimeEstimatedBuildingTax": 300000
+      },
+      "expected": {
+        "lvitPayable": 0,
+        "deedTaxPayable": 0,
+        "resaleRegime": "old_regime_pre2016",
+        "resaleTaxPayable": 300000,
+        "propertyLifecycleTaxes": 300000
+      }
+    },
+    {
+      "id": "R12_property_2nd_degree_sale_self_use_10pct_step_up_basis",
+      "kind": "property",
+      "input": {
+        "taxYear": 2027,
+        "transferMode": "sale",
+        "currentLandAssessedValue": 18000000,
+        "buildingAssessedValue": 2000000,
+        "priorLandTransferValue": 5000000,
+        "acquiredDateOrYear": "2009-06",
+        "originalAcquiredBefore2016": true,
+        "originalHoldingYears": 17,
+        "useSelfUseLvitRate": true,
+        "actualPurchasePrice": 40000000,
+        "heirHoldingYearsBeforeSale": 3,
+        "futureSalePrice": 42000000
+      },
+      "expected": {
+        "lvitPayable": 1164000,
+        "deedTaxPayable": 120000,
+        "resaleTaxPayable": 595000,
+        "propertyLifecycleTaxes": 1879000,
+        "warningCode": "SECOND_DEGREE_SALE_PROOF_REQUIRED"
+      }
+    },
+    {
+      "id": "R13_property_ruling10904601200_and_11004575360_mortgage_burden",
+      "kind": "property",
+      "input": {
+        "taxYear": 2027,
+        "transferMode": "inheritance",
+        "currentLandAssessedValue": 8000000,
+        "buildingAssessedValue": 2000000,
+        "originalAcquiredBefore2016": false,
+        "originalHoldingYears": 2,
+        "heirHoldingYearsBeforeSale": 1,
+        "inheritedMortgageBalance": 16000000,
+        "involuntaryMortgageSale": true,
+        "futureSalePrice": 22000000,
+        "resaleCpiPerMille": 1000
+      },
+      "expected": {
+        "ruling10904601200ExtraBurden": 6000000,
+        "appliedRatePct": 20,
+        "resaleTaxPayable": 1140000
+      }
+    },
+    {
+      "id": "R14_property_hlt2_self_use_6y_4m_exempt_10pct",
+      "kind": "property",
+      "input": {
+        "taxYear": 2027,
+        "transferMode": "inheritance",
+        "currentLandAssessedValue": 8000000,
+        "buildingAssessedValue": 2000000,
+        "originalAcquiredBefore2016": false,
+        "originalHoldingYears": 5,
+        "heirHoldingYearsBeforeSale": 2,
+        "selfUseQualified6Years": true,
+        "futureSalePrice": 20000000,
+        "resaleCpiPerMille": 1000
+      },
+      "expected": {
+        "effectiveHoldingYears": 7,
+        "appliedRatePct": 10,
+        "resaleTaxPayable": 570000
+      }
+    },
+    {
+      "id": "I01_insurance_amt_under_3740w_zero",
+      "kind": "insurance",
+      "input": {
+        "taxYear": 2027,
+        "policies": [
+          {
+            "name": "合規終身壽險",
+            "payoutAmount": 30000000,
+            "totalPremiumPaid": 12000000,
+            "insuredAgeAtPurchase": 52,
+            "isLumpSum": false
+          }
+        ]
+      },
+      "expected": { "additionalAmtPayable": 0, "substantiveRiskLevel": "medium", "triggeredCount": 1 }
+    },
+    {
+      "id": "I02_insurance_amt_over_3740w_and_750w_exact",
+      "kind": "insurance",
+      "input": {
+        "taxYear": 2027,
+        "otherBasicIncome": 2000000,
+        "regularIncomeTax": 200000,
+        "policies": [
+          {
+            "name": "高額身故保單",
+            "payoutAmount": 50000000,
+            "totalPremiumPaid": 25000000,
+            "insuredAgeAtPurchase": 55,
+            "isLumpSum": false
+          }
+        ]
+      },
+      "expected": { "excessDeathBenefitForAmt": 12600000, "basicTaxAmount": 1420000, "additionalAmtPayable": 1220000 }
+    },
+    {
+      "id": "I03_insurance_substantive_8_patterns_high_risk",
+      "kind": "insurance",
+      "input": {
+        "taxYear": 2027,
+        "totalAssetsForRatioCheck": 40000000,
+        "policies": [
+          {
+            "name": "高危躉繳保單",
+            "payoutAmount": 30000000,
+            "totalPremiumPaid": 29500000,
+            "insuredAgeAtPurchase": 76,
+            "isLumpSum": true,
+            "yearsFromPurchaseToDeath": 2,
+            "policiesBoughtWithin3YearsCount": 3,
+            "diagnosedSevereIllnessAtPurchase": true,
+            "fundedByDebt": true
+          }
+        ]
+      },
+      "expected": {
+        "triggeredCount": 8,
+        "substantiveRiskLevel": "high",
+        "estateInclusionRiskBySubstantiveTaxation": 30000000
+      }
+    }
+  ]
+}

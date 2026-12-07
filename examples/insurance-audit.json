@@ -1,0 +1,17 @@
+{
+  "taxYear": 2027,
+  "totalAssetsForRatioCheck": 65000000,
+  "policies": [
+    {
+      "name": "高齡躉繳保單範例",
+      "payoutAmount": 30000000,
+      "totalPremiumPaid": 29500000,
+      "insuredAgeAtPurchase": 75,
+      "isLumpSum": true,
+      "yearsFromPurchaseToDeath": 2,
+      "policiesBoughtWithin3YearsCount": 3,
+      "diagnosedSevereIllnessAtPurchase": true,
+      "fundedByDebt": false
+    }
+  ]
+}

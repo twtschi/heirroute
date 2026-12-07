@@ -1,0 +1,10 @@
+{
+  "taxYear": 2027,
+  "actualCashAndLiquid": 45000000,
+  "actualRealEstateTaxValue": 20000000,
+  "hasSpouse": true,
+  "adultChildrenCount": 2,
+  "exerciseSpousalClaim": true,
+  "spouseMaritalNetAssets": 12000000,
+  "plannedSpouseInheritance": 0
+}

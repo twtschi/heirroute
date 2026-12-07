@@ -1,0 +1,43 @@
+{
+  "name": "heirroute",
+  "version": "0.1.0",
+  "description": "台灣遺產稅、贈與稅、房地合一稅 2.0 與保單實質課稅確定性法規引擎與 CLI（支援 115／116 年新制與 115/9/11 修法）",
+  "type": "module",
+  "license": "MIT",
+  "main": "./packages/core/src/index.mjs",
+  "types": "./packages/core/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./packages/core/types/index.d.ts",
+      "import": "./packages/core/src/index.mjs"
+    },
+    "./rules": "./packages/core/rules/tax-rules-tw.json",
+    "./cpi": "./packages/core/rules/cpi-tw.json"
+  },
+  "bin": {
+    "heirroute": "./bin/heirroute.mjs"
+  },
+  "files": [
+    "bin/",
+    "packages/",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/core.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "taiwan",
+    "estate-tax",
+    "gift-tax",
+    "real-estate-tax",
+    "tax-engine",
+    "遺產稅",
+    "贈與稅",
+    "房地合一稅",
+    "土地增值稅"
+  ]
+}

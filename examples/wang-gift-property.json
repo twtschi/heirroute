@@ -1,0 +1,15 @@
+{
+  "taxYear": 2027,
+  "transferMode": "gift",
+  "currentLandAssessedValue": 18000000,
+  "buildingAssessedValue": 2000000,
+  "priorLandTransferValue": 5000000,
+  "acquiredDateOrYear": "2009-06",
+  "originalAcquiredBefore2016": true,
+  "originalHoldingYears": 17,
+  "heirHoldingYearsBeforeSale": 3,
+  "futureSalePrice": 42000000,
+  "resaleCpiPerMille": 1025,
+  "doneePaysTransferTaxes": true,
+  "doneePaidOwnFundsVerified": true
+}
