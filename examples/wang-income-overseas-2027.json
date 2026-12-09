@@ -1,0 +1,13 @@
+{
+  "taxYear": 2027,
+  "regularTaxableNetIncome": 3000000,
+  "domesticDividend": 1200000,
+  "dividendPayoutCount": 4,
+  "taiwanDividendStockValue": 24000000,
+  "overseasIncome": 1800000,
+  "adultChildrenCount": 2,
+  "childMarginalRatePct": 5,
+  "planningYears": 8,
+  "usSitusAssetsTwd": 6400000,
+  "usdTwdRate": 32
+}

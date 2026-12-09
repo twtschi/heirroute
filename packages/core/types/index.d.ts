@@ -33,6 +33,7 @@ export function calculateLvit(input: Record<string, unknown>): Record<string, un
 export function calculateFutureResaleTax(input: Record<string, unknown>): Record<string, unknown>;
 export function calculatePropertyTransfer(input: Record<string, unknown>): Record<string, unknown>;
 export function evaluateInsurancePolicies(input: Record<string, unknown>): Record<string, unknown>;
+export function evaluateIncomeDividendAndOverseasTax(input?: Record<string, unknown>): Record<string, unknown>;
 
 export const TAX_RULES: Record<string, unknown>;
 export const CPI_TABLE: Record<string, unknown>;

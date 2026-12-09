@@ -608,6 +608,111 @@
         "substantiveRiskLevel": "high",
         "estateInclusionRiskBySubstantiveTaxation": 30000000
       }
+    },
+    {
+      "id": "D01_dividend_merged_low_bracket_no_nhi",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 400000,
+        "domesticDividend": 200000,
+        "dividendPayoutCount": 12
+      },
+      "expected": {
+        "optimalDividendMode": "merged",
+        "mergedTotalTax": 13000,
+        "separateTotalTax": 76000,
+        "dividendModeSaving": 63000,
+        "nhiPayable": 0,
+        "optimalAdditionalAmt": 0
+      }
+    },
+    {
+      "id": "D02_dividend_high_bracket_separate_28_and_nhi",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 6000000,
+        "domesticDividend": 2000000,
+        "dividendPayoutCount": 4
+      },
+      "expected": {
+        "optimalDividendMode": "separate_28",
+        "mergedTotalTax": 2170900,
+        "separateTotalTax": 2010900,
+        "dividendModeSaving": 160000,
+        "nhiPayable": 42200,
+        "optimalAdditionalAmt": 0
+      }
+    },
+    {
+      "id": "D03_overseas_under_1M_exempt_from_amt",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 3000000,
+        "overseasIncome": 999999
+      },
+      "expected": {
+        "overseasIncludedInAmt": 0,
+        "optimalAdditionalAmt": 0
+      }
+    },
+    {
+      "id": "D04_overseas_8M_triggers_amt_and_staging_saving",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 1500000,
+        "domesticDividend": 0,
+        "overseasIncome": 8000000
+      },
+      "expected": {
+        "overseasIncludedInAmt": 8000000,
+        "optimalAdditionalAmt": 253100,
+        "annualOverseasAmtSaving": 253100,
+        "warningCode": "OVERSEAS_INCOME_AMT_THRESHOLD_HIT"
+      }
+    },
+    {
+      "id": "D05_dividend_plus_overseas_joint_amt_interaction",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 3000000,
+        "domesticDividend": 1000000,
+        "overseasIncome": 7000000
+      },
+      "expected": {
+        "optimalDividendMode": "merged",
+        "mergedTotalTax": 700000,
+        "separateTotalTax": 749900,
+        "dividendModeSaving": 49900,
+        "optimalAdditionalAmt": 10100
+      }
+    },
+    {
+      "id": "D06_cross_gen_stock_gifting_and_us_situs_nra_estate",
+      "kind": "income",
+      "input": {
+        "taxYear": 2027,
+        "regularTaxableNetIncome": 3000000,
+        "domesticDividend": 1200000,
+        "taiwanDividendStockValue": 24000000,
+        "dividendPayoutCount": 4,
+        "adultChildrenCount": 2,
+        "childMarginalRatePct": 5,
+        "planningYears": 8,
+        "usSitusAssetsTwd": 6400000,
+        "usdTwdRate": 32
+      },
+      "expected": {
+        "usSitusAtRisk": true,
+        "estimatedUsEstateTaxUsd": 41800,
+        "estimatedUsEstateTaxTwd": 1337600,
+        "totalStockGifted": 21840000,
+        "warningCode": "US_SITUS_ESTATE_TAX_RISK"
+      }
     }
   ]
 }

@@ -12,6 +12,7 @@ import {
   calculateLvit,
   calculatePropertyTransfer,
   CPI_TABLE,
+  evaluateIncomeDividendAndOverseasTax,
   evaluateInsurancePolicies,
   TAX_RULES
 } from '../packages/core/src/index.mjs';
@@ -32,7 +33,7 @@ test('canonical JSON rule files match runtime module 100%', () => {
 });
 
 test('static check: zero float literals in financial calculation source modules', () => {
-  const coreFiles = ['math.mjs', 'estate-gift.mjs', 'real-estate.mjs', 'insurance.mjs'];
+  const coreFiles = ['math.mjs', 'estate-gift.mjs', 'real-estate.mjs', 'insurance.mjs', 'income-amt.mjs'];
   for (const f of coreFiles) {
     const src = fs.readFileSync(path.join(repoRoot, 'packages/core/src', f), 'utf8');
     // Remove single/multi-line comments and string literals before scanning for decimal float literals
@@ -118,6 +119,23 @@ for (const fx of fixturesDoc.fixtures) {
       }
       if (exp.triggeredCount !== undefined) assert.equal(res.policyReports[0].triggeredCount, exp.triggeredCount);
       if (exp.substantiveRiskLevel !== undefined) assert.equal(res.policyReports[0].substantiveRiskLevel, exp.substantiveRiskLevel);
+    } else if (fx.kind === 'income') {
+      const res = evaluateIncomeDividendAndOverseasTax(fx.input);
+      if (exp.optimalDividendMode !== undefined) assert.equal(res.optimalDividendMode, exp.optimalDividendMode);
+      if (exp.mergedTotalTax !== undefined) assert.equal(res.mergedOption.totalTax, exp.mergedTotalTax);
+      if (exp.separateTotalTax !== undefined) assert.equal(res.separateOption.totalTax, exp.separateTotalTax);
+      if (exp.dividendModeSaving !== undefined) assert.equal(res.dividendModeSaving, exp.dividendModeSaving);
+      if (exp.nhiPayable !== undefined) assert.equal(res.nhiSummary.nhiPayable, exp.nhiPayable);
+      if (exp.overseasIncludedInAmt !== undefined) assert.equal(res.overseasSummary.includedInAmt, exp.overseasIncludedInAmt);
+      if (exp.optimalAdditionalAmt !== undefined) assert.equal(res.optimalAdditionalAmt, exp.optimalAdditionalAmt);
+      if (exp.annualOverseasAmtSaving !== undefined) assert.equal(res.overseasSummary.annualOverseasAmtSaving, exp.annualOverseasAmtSaving);
+      if (exp.usSitusAtRisk !== undefined) assert.equal(res.usSitusAudit.atRisk, exp.usSitusAtRisk);
+      if (exp.estimatedUsEstateTaxUsd !== undefined) assert.equal(res.usSitusAudit.estimatedUsEstateTaxUsd, exp.estimatedUsEstateTaxUsd);
+      if (exp.estimatedUsEstateTaxTwd !== undefined) assert.equal(res.usSitusAudit.estimatedUsEstateTaxTwd, exp.estimatedUsEstateTaxTwd);
+      if (exp.totalStockGifted !== undefined) assert.equal(res.crossGenDividendArbitrage.totalStockGifted, exp.totalStockGifted);
+      if (exp.warningCode) {
+        assert.ok(res.warnings.some((w) => w.code === exp.warningCode), `Missing warning ${exp.warningCode}`);
+      }
     } else {
       assert.fail(`Unknown fixture kind: ${fx.kind}`);
     }

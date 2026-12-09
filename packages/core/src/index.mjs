@@ -31,3 +31,7 @@ export {
 export {
   evaluateInsurancePolicies
 } from './insurance.mjs';
+
+export {
+  evaluateIncomeDividendAndOverseasTax
+} from './income-amt.mjs';

@@ -6,9 +6,11 @@
     "財政部 115 年 12 月 1 日公告（116 年發生之繼承或贈與案件免稅額隨 CPI 累計上漲 11.91% 調整）",
     "總統 115 年 9 月 11 日公布《遺產及贈與稅法》部分條文修正案（落實 113 年憲判字第 11 號）",
     "財政部台財稅字第 11504672310 號公告（116 年度所得基本稅額條例金額）",
+    "財政部 114/115 年度綜合所得稅免稅額、扣除額及課稅級距 CPI 調整公告（115/116 年度相同）",
     "財政部 110 年 7 月 27 日台財稅字第 11004529190 號令",
     "財政部 109 年 7 月 15 日台財稅字第 10904601200 號令",
     "財政部 110 年 6 月 11 日台財稅字第 11004575360 號令",
+    "《所得稅法》第 15 條（股利 8.5% 抵減上限 8 萬／28% 分開計稅）；《所得基本稅額條例》第 12、13 條（海外所得 100 萬門檻、750 萬免稅額、20%）；《全民健康保險法》第 31 條（股利單筆 2 萬起扣 2.11%）",
     "《土地稅法》第 28、28-2、32、33、34 條；《契稅條例》第 3 條；《所得稅法》第 4-4、4-5、14-4、14-5 條；《民法》第 12、1030-1、1138、1144、1223 條"
   ],
   "adultAge": 18,
@@ -47,7 +49,31 @@
       "amt": {
         "deathBenefitExclusion": 37400000,
         "basicIncomeExemption": 7500000,
+        "overseasInclusionThreshold": 1000000,
         "ratePct": 20
+      },
+      "incomeTax": {
+        "personalExemption": 97000,
+        "standardDeductionSingle": 131000,
+        "standardDeductionMarried": 262000,
+        "salaryDeductionCap": 218000,
+        "brackets": [
+          { "upTo": 590000, "ratePct": 5, "progressiveDiff": 0 },
+          { "upTo": 1330000, "ratePct": 12, "progressiveDiff": 41300 },
+          { "upTo": 2660000, "ratePct": 20, "progressiveDiff": 147700 },
+          { "upTo": 4980000, "ratePct": 30, "progressiveDiff": 413700 },
+          { "upTo": null, "ratePct": 40, "progressiveDiff": 911700 }
+        ],
+        "dividend": {
+          "creditRatePerMille": 85,
+          "creditCap": 80000,
+          "separateRatePct": 28
+        },
+        "nhi2": {
+          "ratePerTenThousand": 211,
+          "singlePayoutThreshold": 20000,
+          "singlePayoutCap": 10000000
+        }
       }
     },
     "2026": {
@@ -81,7 +107,31 @@
       "amt": {
         "deathBenefitExclusion": 37400000,
         "basicIncomeExemption": 7500000,
+        "overseasInclusionThreshold": 1000000,
         "ratePct": 20
+      },
+      "incomeTax": {
+        "personalExemption": 101000,
+        "standardDeductionSingle": 136000,
+        "standardDeductionMarried": 272000,
+        "salaryDeductionCap": 227000,
+        "brackets": [
+          { "upTo": 610000, "ratePct": 5, "progressiveDiff": 0 },
+          { "upTo": 1380000, "ratePct": 12, "progressiveDiff": 42700 },
+          { "upTo": 2770000, "ratePct": 20, "progressiveDiff": 153100 },
+          { "upTo": 5190000, "ratePct": 30, "progressiveDiff": 430100 },
+          { "upTo": null, "ratePct": 40, "progressiveDiff": 949100 }
+        ],
+        "dividend": {
+          "creditRatePerMille": 85,
+          "creditCap": 80000,
+          "separateRatePct": 28
+        },
+        "nhi2": {
+          "ratePerTenThousand": 211,
+          "singlePayoutThreshold": 20000,
+          "singlePayoutCap": 10000000
+        }
       }
     },
     "2027": {
@@ -115,9 +165,52 @@
       "amt": {
         "deathBenefitExclusion": 37400000,
         "basicIncomeExemption": 7500000,
+        "overseasInclusionThreshold": 1000000,
         "ratePct": 20
+      },
+      "incomeTax": {
+        "personalExemption": 101000,
+        "standardDeductionSingle": 136000,
+        "standardDeductionMarried": 272000,
+        "salaryDeductionCap": 227000,
+        "brackets": [
+          { "upTo": 610000, "ratePct": 5, "progressiveDiff": 0 },
+          { "upTo": 1380000, "ratePct": 12, "progressiveDiff": 42700 },
+          { "upTo": 2770000, "ratePct": 20, "progressiveDiff": 153100 },
+          { "upTo": 5190000, "ratePct": 30, "progressiveDiff": 430100 },
+          { "upTo": null, "ratePct": 40, "progressiveDiff": 949100 }
+        ],
+        "dividend": {
+          "creditRatePerMille": 85,
+          "creditCap": 80000,
+          "separateRatePct": 28
+        },
+        "nhi2": {
+          "ratePerTenThousand": 211,
+          "singlePayoutThreshold": 20000,
+          "singlePayoutCap": 10000000
+        }
       }
     }
+  },
+  "usSitusNraEstate": {
+    "exemptionUsd": 60000,
+    "unifiedCreditUsd": 13000,
+    "defaultUsdTwdRate": 32,
+    "bracketsUsd": [
+      { "upTo": 10000, "ratePct": 18, "progressiveDiff": 0 },
+      { "upTo": 20000, "ratePct": 20, "progressiveDiff": 200 },
+      { "upTo": 40000, "ratePct": 22, "progressiveDiff": 600 },
+      { "upTo": 60000, "ratePct": 24, "progressiveDiff": 1400 },
+      { "upTo": 80000, "ratePct": 26, "progressiveDiff": 2600 },
+      { "upTo": 100000, "ratePct": 28, "progressiveDiff": 4200 },
+      { "upTo": 150000, "ratePct": 30, "progressiveDiff": 6200 },
+      { "upTo": 250000, "ratePct": 32, "progressiveDiff": 9200 },
+      { "upTo": 500000, "ratePct": 34, "progressiveDiff": 14200 },
+      { "upTo": 750000, "ratePct": 37, "progressiveDiff": 29200 },
+      { "upTo": 1000000, "ratePct": 39, "progressiveDiff": 44200 },
+      { "upTo": null, "ratePct": 40, "progressiveDiff": 54200 }
+    ]
   },
   "realEstate": {
     "oldRegimeCutoffDate": "2015-12-31",

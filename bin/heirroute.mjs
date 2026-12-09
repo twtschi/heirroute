@@ -4,6 +4,7 @@ import {
   calculateEstateTax,
   calculateGiftTax,
   calculatePropertyTransfer,
+  evaluateIncomeDividendAndOverseasTax,
   evaluateInsurancePolicies,
   formatTwd,
   resolveTaxYear,
@@ -19,6 +20,7 @@ function printHelp() {
   heirroute gift --input <file.json> [--json]
   heirroute property --input <file.json> [--json]
   heirroute insurance --input <file.json> [--json]
+  heirroute income --input <file.json> [--json]
 
 範例:
   heirroute rules --year 2027
@@ -165,6 +167,26 @@ function main() {
     }
     console.log(`合規情境 AMT 應補繳: ${formatTwd(out.amtSummary.additionalAmtPayable)}（死亡給付合計 ${formatTwd(out.amtSummary.totalDeathBenefitEligibleForAmt)}，免計入 ${formatTwd(out.amtSummary.deathBenefitExclusion)}）`);
     console.log(`高危實質課稅風險額 : ${formatTwd(out.estateInclusionRiskBySubstantiveTaxation)}`);
+    return;
+  }
+
+  if (cmd === 'income') {
+    const input = loadInputJson(flags.input);
+    const out = evaluateIncomeDividendAndOverseasTax(input);
+    if (flags.json) {
+      console.log(JSON.stringify(out, null, 2));
+      return;
+    }
+    console.log(`=== 股利、海外所得與 AMT 綜合節稅試算（西元 ${out.adYear} / 民國 ${out.rocYear} 年）===`);
+    console.log(`股利最優申報方式  : ${out.optimalDividendMode === 'merged' ? '合併計稅（8.5% 抵減上限 8 萬）' : '28% 分開計稅'}（省稅 ${formatTwd(out.dividendModeSaving)}／年）`);
+    console.log(`合併計稅總稅（含AMT）: ${formatTwd(out.mergedOption.totalTax)} ｜ 28% 分開計稅總稅（含AMT）: ${formatTwd(out.separateOption.totalTax)}`);
+    console.log(`二代健保補充保費  : ${formatTwd(out.nhiSummary.nhiPayable)}（${out.nhiSummary.taxablePayoutCount} 筆達 2 萬門檻）`);
+    console.log(`海外所得計入 AMT  : ${formatTwd(out.overseasSummary.includedInAmt)}（AMT 應補繳 ${formatTwd(out.optimalAdditionalAmt)}，分年實現可省 ${formatTwd(out.overseasSummary.annualOverseasAmtSaving)}／年）`);
+    console.log(`跨代分年贈股累計省稅: ${formatTwd(out.crossGenDividendArbitrage.cumulativePlanningTaxSaving)}（${out.crossGenDividendArbitrage.planningYears} 年累計移轉股票 ${formatTwd(out.crossGenDividendArbitrage.totalStockGifted)}）`);
+    if (out.usSitusAudit.atRisk) {
+      console.log(`美國遺產稅曝險    : 預估 ${formatTwd(out.usSitusAudit.estimatedUsEstateTaxTwd)}（超額資產 ${formatTwd(out.usSitusAudit.excessTwd)}，最高邊際 ${out.usSitusAudit.marginalUsRatePct}%）`);
+    }
+    printWarnings(out.warnings);
     return;
   }
 
