@@ -197,4 +197,4 @@ JavaScript 的 IEEE-754 浮點數在處理千萬至上億元乘以 127.2% CPI �
 
 ---
 
-> 如需無須安裝 Node.js 的純前端零上傳互動試算資訊，請參考獨立專案介紹頁（正式核准上線時更新為最終網址）：[HeirRoute Early Access](https://twtschi.github.io/heirroute-preview/)
+> 如需無須安裝 Node.js 的純前端零上傳互動試算資訊，請參考獨立專案介紹頁：[HeirRoute Early Access](https://heirroute-landing.pages.dev)
