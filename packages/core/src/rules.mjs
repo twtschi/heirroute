@@ -238,10 +238,10 @@ export const TAX_RULES = {
       defaultExpenseRatePct: 3,
       defaultExpenseCap: 300000,
       holdingRates: [
-        { maxYearsExclusive: 2, ratePct: 45 },
-        { maxYearsExclusive: 5, ratePct: 35 },
-        { maxYearsExclusive: 10, ratePct: 20 },
-        { maxYearsExclusive: null, ratePct: 15 }
+        { maxYearsInclusive: 2, ratePct: 45 },
+        { maxYearsInclusive: 5, ratePct: 35 },
+        { maxYearsInclusive: 10, ratePct: 20 },
+        { maxYearsInclusive: null, ratePct: 15 }
       ]
     }
   },

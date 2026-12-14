@@ -42,6 +42,7 @@ export function evaluateInsurancePolicies(input) {
   const policyReports = [];
 
   let totalDeathBenefitEligibleForAmt = 0;
+  let totalDeathBenefitEligibleForAmtExcludingHighRisk = 0;
   let totalNonDeathBenefitForAmt = 0;
   let estateInclusionByNoBeneficiary = 0;
   let estateInclusionRiskBySubstantiveTaxation = 0;
@@ -101,6 +102,7 @@ export function evaluateInsurancePolicies(input) {
       if (isDeathBenefit) {
         amtDeathPart = payout;
         totalDeathBenefitEligibleForAmt += payout;
+        if (substantiveRiskLevel !== 'high') totalDeathBenefitEligibleForAmtExcludingHighRisk += payout;
       } else {
         amtNonDeathPart = payout;
         totalNonDeathBenefitForAmt += payout;
@@ -132,6 +134,17 @@ export function evaluateInsurancePolicies(input) {
   const basicTaxAmount = percentOf(taxableBasicIncome, rules.amt.ratePct);
   const additionalAmtPayable = Math.max(0, basicTaxAmount - regularIncomeTax);
 
+  // Mutually exclusive alternative: high-risk death benefits are recharacterized as estate assets,
+  // so they are removed from AMT for this scenario rather than double-counted.
+  const alternativeExcessDeathBenefitForAmt = Math.max(
+    0,
+    totalDeathBenefitEligibleForAmtExcludingHighRisk - rules.amt.deathBenefitExclusion
+  );
+  const alternativeBasicIncomeTotal = otherBasicIncome + alternativeExcessDeathBenefitForAmt + totalNonDeathBenefitForAmt;
+  const alternativeTaxableBasicIncome = Math.max(0, alternativeBasicIncomeTotal - rules.amt.basicIncomeExemption);
+  const alternativeBasicTaxAmount = percentOf(alternativeTaxableBasicIncome, rules.amt.ratePct);
+  const alternativeAdditionalAmtPayable = Math.max(0, alternativeBasicTaxAmount - regularIncomeTax);
+
   const citations = [
     '遺產及贈與稅法 §16(9)、保險法 §112（指定受益人之人壽保險身故給付原則不計入遺產總額）',
     `所得基本稅額條例 §12 I(2)、§13（${adYear} / 民國 ${rules.rocYear} 年死亡給付免計入 NT$${rules.amt.deathBenefitExclusion.toLocaleString('en-US')}、個人基本所得額免稅額 NT$${rules.amt.basicIncomeExemption.toLocaleString('en-US')}、稅率 20%）`,
@@ -153,7 +166,16 @@ export function evaluateInsurancePolicies(input) {
       basicIncomeTotal,
       taxableBasicIncome,
       basicTaxAmount,
-      additionalAmtPayable
+      additionalAmtPayable,
+      highRiskRecharacterizationAlternative: {
+        mutuallyExclusiveWithPrimaryScenario: true,
+        totalDeathBenefitEligibleForAmt: totalDeathBenefitEligibleForAmtExcludingHighRisk,
+        excessDeathBenefitForAmt: alternativeExcessDeathBenefitForAmt,
+        basicIncomeTotal: alternativeBasicIncomeTotal,
+        taxableBasicIncome: alternativeTaxableBasicIncome,
+        basicTaxAmount: alternativeBasicTaxAmount,
+        additionalAmtPayable: alternativeAdditionalAmtPayable
+      }
     },
     citations
   };

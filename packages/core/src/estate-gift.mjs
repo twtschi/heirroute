@@ -442,11 +442,40 @@ export function calculateEstateTax(input) {
   let spouseDoneeTaxShare = 0;
   let otherDoneesTaxShare = 0;
 
-  if (deemedEstateTotal > 0 && grossEstateTotal > 0 && totalEstateTaxPayable > 0) {
-    citations.push('115/9/11 修正遺產及贈與稅法 §6（死亡前 2 年贈與併入遺產之擬制遺產稅額，由各受贈人獨立按比例擔任納稅義務人）');
-    spouseDoneeTaxShare = mulDivRound(totalEstateTaxPayable, lookbackGiftsToSpouse, grossEstateTotal);
-    otherDoneesTaxShare = mulDivRound(totalEstateTaxPayable, lookbackGiftsToOtherHeirs, grossEstateTotal);
-    estateHeirsTaxShare = Math.max(0, totalEstateTaxPayable - spouseDoneeTaxShare - otherDoneesTaxShare);
+  if (deemedEstateTotal > 0 && grossEstateTotal > 0) {
+    const rawSpouseTaxShare = Math.min(
+      grossEstateTaxBeforeCredit,
+      mulDivRound(grossEstateTaxBeforeCredit, lookbackGiftsToSpouse, grossEstateTotal)
+    );
+    const rawOtherDoneesTaxShare = Math.min(
+      grossEstateTaxBeforeCredit - rawSpouseTaxShare,
+      mulDivRound(grossEstateTaxBeforeCredit, lookbackGiftsToOtherHeirs, grossEstateTotal)
+    );
+    const rawEstateHeirsTaxShare = grossEstateTaxBeforeCredit - rawSpouseTaxShare - rawOtherDoneesTaxShare;
+    const requestedSpouseCredit = input.lookbackCreditForSpouse === undefined
+      ? (lookbackGiftsToOtherHeirs === 0 && lookbackGiftsToSpouse > 0 ? lookbackTaxCreditApplied : 0)
+      : requireNonNegInt(input.lookbackCreditForSpouse, 'lookbackCreditForSpouse');
+    const creditForSpouse = Math.min(lookbackTaxCreditApplied, requestedSpouseCredit);
+    const creditForOther = lookbackTaxCreditApplied - creditForSpouse;
+    const usedBySpouse = Math.min(rawSpouseTaxShare, creditForSpouse);
+    const usedByOther = Math.min(rawOtherDoneesTaxShare, creditForOther);
+    let surplusCredit = lookbackTaxCreditApplied - usedBySpouse - usedByOther;
+
+    spouseDoneeTaxShare = rawSpouseTaxShare - usedBySpouse;
+    otherDoneesTaxShare = rawOtherDoneesTaxShare - usedByOther;
+    const surplusUsedByHeirs = Math.min(rawEstateHeirsTaxShare, surplusCredit);
+    estateHeirsTaxShare = rawEstateHeirsTaxShare - surplusUsedByHeirs;
+    surplusCredit -= surplusUsedByHeirs;
+    const surplusUsedBySpouse = Math.min(spouseDoneeTaxShare, surplusCredit);
+    spouseDoneeTaxShare -= surplusUsedBySpouse;
+    surplusCredit -= surplusUsedBySpouse;
+    otherDoneesTaxShare -= Math.min(otherDoneesTaxShare, surplusCredit);
+    warnings.push({
+      code: 'LOOKBACK_CREDIT_ALLOCATION_REVIEW',
+      severity: 'info',
+      law: '115/9/11 修正遺產及贈與稅法 §6 III、§11 II',
+      message: '實際各納稅義務人開單稅額與已納稅額扣抵歸屬，仍以國稅局依 115/9/11 修正遺產及贈與稅法 §6 III、§11 II 及子法核定為準。'
+    });
   }
 
   // Forced heirship check on remaining distributable actual estate after spousal claim

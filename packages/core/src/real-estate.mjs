@@ -123,7 +123,7 @@ export function calculateLvit(input) {
   const schedules = TAX_RULES.realEstate.lvit.generalBrackets;
   let sched = schedules[0];
   for (const s of schedules) {
-    if (holdingYears >= s.minYears) {
+    if (s.minYears === 0 || holdingYears > s.minYears) {
       sched = s;
     }
   }
@@ -276,12 +276,12 @@ export function calculateFutureResaleTax(input) {
     taxableGain = Math.max(0, rawGain - hlt.selfUseExemption);
     appliedRatePct = hlt.selfUseRatePct;
     citations.push('所得稅法 §4-5（自住房地連續設籍居住滿 6 年，課稅所得 400 萬元免稅、逾額 10%）');
-  } else if (transferMode === 'inheritance' && involuntaryMortgageSale && effectiveHoldingYears < 5) {
+  } else if (transferMode === 'inheritance' && involuntaryMortgageSale && effectiveHoldingYears <= 5) {
     appliedRatePct = hlt.involuntarySaleRatePct;
     citations.push('財政部 110/6/11 台財稅字第 11004575360 號令（無力償還繼承房貸非自願出售未滿 5 年適用 20%）');
   } else {
     for (const r of hlt.holdingRates) {
-      if (r.maxYearsExclusive === null || effectiveHoldingYears < r.maxYearsExclusive) {
+      if (r.maxYearsInclusive === null || effectiveHoldingYears <= r.maxYearsInclusive) {
         appliedRatePct = r.ratePct;
         break;
       }
@@ -349,6 +349,7 @@ export function calculatePropertyTransfer(input) {
 
   let giftTaxPayable = 0;
   let doneePaidTransferTaxes = 0;
+  let sellerIncomeTaxPayable = 0;
 
   if (mode === 'gift') {
     const doneePaysTaxes = input.doneePaysTransferTaxes !== false;
@@ -376,6 +377,34 @@ export function calculatePropertyTransfer(input) {
       law: '遺產及贈與稅法 §5(6)',
       message: '二親等親屬間買賣原則推定為贈與，必須保留完整真實資金流證明並向國稅局申報取具「非屬贈與同意移轉證明書」。'
     });
+    const salePrice = requireNonNegInt(input.salePrice ?? input.actualPurchasePrice ?? input.marketValue ?? assessedTotal, 'salePrice');
+    if (Boolean(input.originalAcquiredBefore2016)) {
+      sellerIncomeTaxPayable = requireNonNegInt(input.oldRegimeEstimatedBuildingTax ?? 0, 'oldRegimeEstimatedBuildingTax');
+      citations.push('所得稅法 §14 I(7)（及 §4-4 排除新制；104/12/31 前取得房屋之舊制房屋財產交易所得稅，依估計值列示；需依實際房屋評定現值及申報年度稅率核實）');
+    } else {
+      if (input.sellerOriginalPurchasePrice === undefined || input.sellerOriginalPurchasePrice === null) {
+        warnings.push({
+          code: 'SELLER_PURCHASE_COST_MISSING',
+          severity: 'warning',
+          law: '所得稅法 §14-4 I',
+          message: '未提供賣方原始購入成本，房地合一稅以 0 元成本估算，可能高估；請補登買入契約與成本憑證後重算。'
+        });
+      }
+      const sellerResale = calculateFutureResaleTax({
+        transferMode: 'sale',
+        futureSalePrice: salePrice,
+        originalAcquiredBefore2016: false,
+        actualPurchasePrice: input.sellerOriginalPurchasePrice ?? 0,
+        ownPeriodLandGainDeduction: lvit.landGainTotal,
+        heirHoldingYearsBeforeSale: input.originalHoldingYears ?? 0,
+        actualTransferExpense: input.sellerActualTransferExpense,
+        selfUseQualified6Years: Boolean(input.sellerSelfUseQualified6Years),
+        oldRegimeEstimatedBuildingTax: 0
+      });
+      sellerIncomeTaxPayable = sellerResale.resaleTaxPayable;
+      warnings.push(...sellerResale.warnings);
+      citations.push(...sellerResale.citations);
+    }
   }
 
   const resale = calculateFutureResaleTax({
@@ -401,7 +430,7 @@ export function calculatePropertyTransfer(input) {
   warnings.push(...resale.warnings);
   citations.push(...resale.citations);
 
-  const immediateTransferTaxes = lvit.lvitPayable + deedTaxPayable + giftTaxPayable;
+  const immediateTransferTaxes = lvit.lvitPayable + deedTaxPayable + giftTaxPayable + sellerIncomeTaxPayable;
   const propertyLifecycleTaxes = immediateTransferTaxes + resale.resaleTaxPayable;
 
   return {
@@ -410,6 +439,7 @@ export function calculatePropertyTransfer(input) {
     lvit,
     deedTaxPayable,
     giftTaxPayable,
+    sellerIncomeTaxPayable,
     doneePaidTransferTaxes,
     immediateTransferTaxes,
     resale,

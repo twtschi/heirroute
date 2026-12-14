@@ -11,6 +11,7 @@ import {
   calculateGiftTax,
   calculateLvit,
   calculatePropertyTransfer,
+  calculateFutureResaleTax,
   CPI_TABLE,
   evaluateIncomeDividendAndOverseasTax,
   evaluateInsurancePolicies,
@@ -46,6 +47,105 @@ test('static check: zero float literals in financial calculation source modules'
     const floatMatches = stripped.match(/\b\d+\.\d+\b/g) || [];
     assert.deepEqual(floatMatches, [], `Unexpected float literal in ${f}: ${floatMatches.join(', ')}`);
   }
+});
+
+test('House-Land Tax 2.0 uses inclusive statutory holding-period boundaries', () => {
+  const expectedRates = new Map([[1, 45], [2, 45], [3, 35], [5, 35], [6, 20], [10, 20], [11, 15]]);
+  for (const [years, expectedRate] of expectedRates) {
+    const result = calculateFutureResaleTax({
+      transferMode: 'gift', futureSalePrice: 30000000, originalAcquiredBefore2016: false,
+      heirHoldingYearsBeforeSale: years, assessedTotalAtTransfer: 10000000, resaleCpiPerMille: 1000
+    });
+    assert.equal(result.appliedRatePct, expectedRate, `holding years ${years}`);
+    const expectedTax = new Map([[2, 8865000], [5, 6895000], [10, 3940000]]).get(years);
+    if (expectedTax !== undefined) assert.equal(result.resaleTaxPayable, expectedTax, `holding years ${years} tax`);
+  }
+  const involuntaryAtFive = calculateFutureResaleTax({
+    transferMode: 'inheritance', futureSalePrice: 30000000, originalAcquiredBefore2016: false,
+    originalHoldingYears: 0, heirHoldingYearsBeforeSale: 5, assessedTotalAtTransfer: 10000000,
+    involuntaryMortgageSale: true
+  });
+  assert.equal(involuntaryAtFive.appliedRatePct, 20);
+  assert.equal(involuntaryAtFive.resaleTaxPayable, 3940000);
+});
+
+test('Land Tax Act §33 long-holding reductions start strictly after 20/30/40 years', () => {
+  const expected = new Map([
+    [19, 'general_20_30_40'], [20, 'general_20_30_40'], [21, 'general_20_28_36'],
+    [29, 'general_20_28_36'], [30, 'general_20_28_36'], [31, 'general_20_27_34'],
+    [39, 'general_20_27_34'], [40, 'general_20_27_34'], [41, 'general_20_26_32']
+  ]);
+  for (const [years, schedule] of expected) {
+    const result = calculateLvit({
+      transferMode: 'gift', currentLandAssessedValue: 20000000, priorLandTransferValue: 5000000,
+      cpiPerMilleOverride: 1000, holdingYears: years
+    });
+    assert.equal(result.appliedSchedule, schedule, `holding years ${years}`);
+  }
+});
+
+test('second-degree sale uses actualPurchasePrice and deducts seller LVIT from House-Land Tax 2.0 gain', () => {
+  const result = calculatePropertyTransfer({
+    taxYear: 2027, transferMode: 'sale', currentLandAssessedValue: 18000000, buildingAssessedValue: 2000000,
+    priorLandTransferValue: 10000000, cpiPerMilleOverride: 1154,
+    originalAcquiredBefore2016: false, originalHoldingYears: 8,
+    useSelfUseLvitRate: true, actualPurchasePrice: 40000000,
+    sellerOriginalPurchasePrice: 20000000, futureSalePrice: 42000000, heirHoldingYearsBeforeSale: 6
+  });
+  assert.equal(result.lvit.landGainTotal, 6460000);
+  assert.equal(result.sellerIncomeTaxPayable, 2648000);
+  assert.equal(result.immediateTransferTaxes, result.lvit.lvitPayable + result.deedTaxPayable + 2648000);
+});
+
+test('115/9/11 estate tax credit allocation gives gift tax credit to the corresponding donee first', () => {
+  const vectors = [
+    { actualCashAndLiquid: 30000000, lookbackGiftsToOtherHeirs: 10000000, lookbackGiftTaxPaid: 727000,
+      grossTax: 1705000, credit: 727000, payable: 978000,
+      estateHeirsTaxShare: 978000, spouseDoneeTaxShare: 0, otherDoneesTaxShare: 0 },
+    { actualCashAndLiquid: 80000000, lookbackGiftsToOtherHeirs: 20000000, lookbackGiftTaxPaid: 1727000,
+      grossTax: 8747000, credit: 1727000, payable: 7020000,
+      estateHeirsTaxShare: 6997600, spouseDoneeTaxShare: 0, otherDoneesTaxShare: 22400 }
+  ];
+  vectors.push(
+    { actualCashAndLiquid: 0, lookbackGiftsToSpouse: 20000000, lookbackGiftsToOtherHeirs: 20000000,
+      lookbackGiftTaxPaid: 1000000, expectedSplit: { estateHeirsTaxShare: 0, spouseDoneeTaxShare: 705000, otherDoneesTaxShare: 0 } },
+    { actualCashAndLiquid: 0, lookbackGiftsToSpouse: 15000005, lookbackGiftsToOtherHeirs: 15000005,
+      lookbackGiftTaxPaid: 0, expectedSplit: { estateHeirsTaxShare: 0, spouseDoneeTaxShare: 352501, otherDoneesTaxShare: 352500 } }
+  );
+  for (const vector of vectors) {
+    const result = calculateEstateTax({ taxYear: 2027, hasSpouse: true, adultChildrenCount: 2, ...vector });
+    if (vector.expectedSplit) {
+      assert.deepEqual(result.taxpayerSplit, vector.expectedSplit);
+      assert.ok(Object.values(result.taxpayerSplit).every((value) => value >= 0));
+      assert.equal(Object.values(result.taxpayerSplit).reduce((sum, value) => sum + value, 0), result.totalEstateTaxPayable);
+      assert.ok(result.warnings.some((warning) => warning.code === 'LOOKBACK_CREDIT_ALLOCATION_REVIEW' && warning.severity === 'info'));
+      for (const text of [...result.warnings.flatMap((warning) => [warning.law ?? '', warning.message ?? '']), ...result.citations]) {
+        assert.doesNotMatch(text, /\?\?\?|\uFFFD/, 'warning/citation text must not contain replacement or question-mark corruption');
+      }
+      continue;
+    }
+    assert.equal(result.grossEstateTaxBeforeCredit, vector.grossTax);
+    assert.equal(result.lookbackTaxCreditApplied, vector.credit);
+    assert.equal(result.totalEstateTaxPayable, vector.payable);
+    assert.deepEqual(result.taxpayerSplit, {
+      estateHeirsTaxShare: vector.estateHeirsTaxShare,
+      spouseDoneeTaxShare: vector.spouseDoneeTaxShare,
+      otherDoneesTaxShare: vector.otherDoneesTaxShare
+    });
+    assert.equal(Object.values(result.taxpayerSplit).reduce((sum, value) => sum + value, 0), result.totalEstateTaxPayable);
+    assert.ok(result.warnings.some((warning) => warning.code === 'LOOKBACK_CREDIT_ALLOCATION_REVIEW' && warning.severity === 'info'));
+    for (const text of [...result.warnings.flatMap((warning) => [warning.law ?? '', warning.message ?? '']), ...result.citations]) {
+      assert.doesNotMatch(text, /\?\?\?|\uFFFD/, 'warning/citation text must not contain replacement or question-mark corruption');
+    }
+  }
+});
+
+test('high-risk insurance AMT output presents mutually exclusive estate reclassification alternative', () => {
+  const fixture = fixturesDoc.fixtures.find((f) => f.id === 'I03_insurance_substantive_8_patterns_high_risk');
+  const result = evaluateInsurancePolicies(fixture.input);
+  assert.equal(result.amtSummary.highRiskRecharacterizationAlternative.mutuallyExclusiveWithPrimaryScenario, true);
+  assert.ok(result.amtSummary.highRiskRecharacterizationAlternative.additionalAmtPayable <= result.amtSummary.additionalAmtPayable);
+  assert.ok(result.estateInclusionRiskBySubstantiveTaxation > 0);
 });
 
 for (const fx of fixturesDoc.fixtures) {

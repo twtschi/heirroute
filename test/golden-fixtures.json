@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "description": "Shared canonical statutory Golden Fixtures for HeirRoute (50 deterministic Taiwan tax cases used by both main CLI and local verification).",
+  "description": "Shared canonical statutory Golden Fixtures for HeirRoute (57 deterministic Taiwan tax scenarios used by both main CLI and local verification).",
   "fixtures": [
     {
       "id": "G01_gift_2026_exempt_exact",
