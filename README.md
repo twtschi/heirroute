@@ -2,6 +2,8 @@
 
 > **純本機、零上傳、全整數新台幣元運算的台灣遺產稅／贈與稅／房地合一稅 2.0／保單實質課稅確定性法規引擎與 CLI（MIT 開源核心）**
 
+> **免架設現成 Hosted API 與 Remote MCP 服務**：不想在本機安裝 Node.js，或想直接讓 AI 助手（Claude Desktop／Cursor／OpenBot）呼叫台灣 114／115／116 年遺產稅與贈與稅確定性試算？請直接使用已部署上線的統一服務入口：**[OpenBot Tools Pro Portal — HeirRoute 傳稅策](https://openbot-pro-portal.stst55.workers.dev/?service=heirroute)**（免費即時領取 Sandbox Key，30 次／小時，免信用卡）。
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e.svg)](#授權與免責聲明)
 [![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.0.0-1e3a8a.svg)](#30-秒快速開始quickstart)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0-16a34a.svg)](#核心特色)
@@ -197,4 +199,43 @@ JavaScript 的 IEEE-754 浮點數在處理千萬至上億元乘以 127.2% CPI �
 
 ---
 
-> 如需無須安裝 Node.js 的純前端零上傳互動試算資訊，請參考獨立專案介紹頁：[HeirRoute Early Access](https://heirroute-landing.pages.dev)
+## 現成託管服務（Hosted REST API 與 Remote MCP）
+
+HeirRoute 完整法規引擎採 MIT 開源，重視個資隱私者可零上傳於本機執行完整 CLI（含不動產房地合一稅 2.0、保單 AMT 與特留分）。若你需要免環境架設、直接以 HTTPS REST API 或 Remote MCP（JSON-RPC 2.0）串接 114／115／116 年台灣遺產稅與贈與稅整數元試算，可立即使用已部署的統一閘道服務（僅於記憶體無狀態運算，不儲存您的試算金額）：
+
+- **已部署服務入口與免費 Sandbox Key**：[https://openbot-pro-portal.stst55.workers.dev/?service=heirroute](https://openbot-pro-portal.stst55.workers.dev/?service=heirroute)
+- **Hosted REST API**：`POST https://openbot-pro-portal.stst55.workers.dev/api/heirroute/v1/calculate-tax`
+- **Remote MCP（Streamable HTTP JSON-RPC 2.0）**：`https://openbot-pro-portal.stst55.workers.dev/mcp/heirroute`（工具：`calculate_tw_estate_gift_tax`）
+
+### REST API 快速呼叫範例
+
+```bash
+curl -X POST "https://openbot-pro-portal.stst55.workers.dev/api/heirroute/v1/calculate-tax" \
+  -H "Authorization: Bearer sk_test_YOUR_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"estate","year":2027,"grossEstateTwd":85000000,"hasSpouse":true,"adultChildrenCount":2,"includeFuneral":true}'
+```
+
+### Remote MCP 客戶端設定（`mcpServers`）
+
+```json
+{
+  "mcpServers": {
+    "heirroute": {
+      "url": "https://openbot-pro-portal.stst55.workers.dev/mcp/heirroute",
+      "headers": {
+        "Authorization": "Bearer sk_test_YOUR_KEY"
+      }
+    }
+  }
+}
+```
+
+### 本機自架 vs 現成託管服務對照
+
+| 能力項目 | 本機自架 CLI（MIT／GitHub） | 現成 Hosted API 與 Remote MCP 入口 |
+| :--- | :---: | :---: |
+| 完整跨稅目（房地合一 2.0／保單實質課稅／特留分／100% 離線） | ✓ | — |
+| 免安裝即時 HTTPS REST API（114／115／116 年遺產稅與贈與稅） | — | ✓ |
+| 開箱即用 Remote MCP Server（供 Claude／Cursor／OpenBot 呼叫） | — | ✓ |
+| 統一 API Key 與配額管理（免費沙盒 30 次／小時） | — | ✓ |
